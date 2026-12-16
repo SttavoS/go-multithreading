@@ -69,7 +69,7 @@ func GetViaCep(cep string) (*ViaCEP, error) {
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return nil, fmt.Errorf("erro ao criar a requição: %w", err)
+		return nil, fmt.Errorf("erro ao criar a requisição: %w", err)
 	}
 
 	resp, err := http.DefaultClient.Do(req)
@@ -107,7 +107,7 @@ func GetBrasilApi(cep string) (*BrasilAPI, error) {
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return nil, fmt.Errorf("erro ao criar a requição: %w", err)
+		return nil, fmt.Errorf("erro ao criar a requisição: %w", err)
 	}
 
 	resp, err := http.DefaultClient.Do(req)
