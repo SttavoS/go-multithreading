@@ -22,6 +22,7 @@ type ViaCEP struct {
 	Gia         string `json:"gia"`
 	Ddd         string `json:"ddd"`
 	Siafi       string `json:"siafi"`
+	Erro        string `json:"erro"`
 }
 
 type BrasilAPI struct {
@@ -94,6 +95,11 @@ func GetViaCep(cep string) (*ViaCEP, error) {
 	err = json.Unmarshal(responseBody, &data)
 	if err != nil {
 		log.Printf("Erro ao converter a resposta: %v", err)
+		return nil, err
+	}
+
+	if data.Erro == "true" {
+		log.Printf("CEP inexistente")
 		return nil, err
 	}
 
