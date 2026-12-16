@@ -79,6 +79,11 @@ func GetViaCep(cep string) (*ViaCEP, error) {
 	}
 	defer resp.Body.Close()
 
+	if resp.StatusCode != http.StatusOK {
+		log.Printf("API respondeu com status %v", resp.StatusCode)
+		return nil, err
+	}
+
 	responseBody, err := io.ReadAll(resp.Body)
 	if err != nil {
 		log.Printf("Erro ao ler a resposta: %v", err)
@@ -112,6 +117,11 @@ func GetBrasilApi(cep string) (*BrasilAPI, error) {
 		return nil, err
 	}
 	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		log.Printf("API respondeu com status %v", resp.StatusCode)
+		return nil, err
+	}
 
 	responseBody, err := io.ReadAll(resp.Body)
 	if err != nil {
