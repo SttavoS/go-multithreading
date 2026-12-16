@@ -50,12 +50,12 @@ func main() {
 
 	viaCepResult, err := GetViaCep(cep)
 	if err != nil {
-		fmt.Println(err)
+		fmt.Printf("[ViaCEP] %s\n", err)
 	}
 
 	brasilApiResult, err := GetBrasilApi(cep)
 	if err != nil {
-		fmt.Println(err)
+		fmt.Printf("[BrasilAPI] %s\n", err)
 	}
 
 	fmt.Println("ViaCEP:", viaCepResult)
@@ -69,28 +69,28 @@ func GetViaCep(cep string) (*ViaCEP, error) {
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return nil, fmt.Errorf("Erro ao criar a requição: %w", err)
+		return nil, fmt.Errorf("erro ao criar a requição: %w", err)
 	}
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("Erro ao chamar a API: %w", err)
+		return nil, fmt.Errorf("erro ao chamar a API: %w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("API respondeu com status %w", err)
+		return nil, fmt.Errorf("API respondeu com status %d", resp.StatusCode)
 	}
 
 	responseBody, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, fmt.Errorf("Erro ao ler a resposta: %w", err)
+		return nil, fmt.Errorf("erro ao ler a resposta: %w", err)
 	}
 
 	var data ViaCEP
 	err = json.Unmarshal(responseBody, &data)
 	if err != nil {
-		return nil, fmt.Errorf("Erro ao converter a resposta: %v", err)
+		return nil, fmt.Errorf("erro ao converter a resposta: %w", err)
 	}
 
 	if data.Erro == "true" {
@@ -107,28 +107,28 @@ func GetBrasilApi(cep string) (*BrasilAPI, error) {
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return nil, fmt.Errorf("Erro ao criar a requição: %w", err)
+		return nil, fmt.Errorf("erro ao criar a requição: %w", err)
 	}
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("Erro ao chamar a API: %w", err)
+		return nil, fmt.Errorf("erro ao chamar a API: %w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("API respondeu com status %w", err)
+		return nil, fmt.Errorf("API respondeu com status %d", resp.StatusCode)
 	}
 
 	responseBody, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, fmt.Errorf("Erro ao ler a resposta: %w", err)
+		return nil, fmt.Errorf("erro ao ler a resposta: %w", err)
 	}
 
 	var data BrasilAPI
 	err = json.Unmarshal(responseBody, &data)
 	if err != nil {
-		return nil, fmt.Errorf("Erro ao converter a resposta: %v", err)
+		return nil, fmt.Errorf("erro ao converter a resposta: %w", err)
 	}
 
 	return &data, nil
