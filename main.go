@@ -96,7 +96,7 @@ func main() {
 
 	select {
 	case result := <-ch:
-		fmt.Printf("Recebido de %s os dados: %s - %s, %s, %s - %s\n", result.Service, result.Cep, result.Logradouro, result.Bairro, result.Cidade, result.Estado)
+		fmt.Printf("Recebido de %s os dados do CEP: %s \n%s, %s - %s - %s\n", result.Service, FormtarCep(result.Cep), result.Logradouro, result.Bairro, result.Cidade, result.Estado)
 	case <-ctx.Done():
 		fmt.Printf("Timeout: as APIs não responderam a tempo")
 		os.Exit(1)
@@ -169,4 +169,12 @@ func GetBrasilApi(ctx context.Context, cep string) (*BrasilAPI, error) {
 	}
 
 	return &data, nil
+}
+
+func FormtarCep(cep string) string {
+	first := cep[:2]
+	second := cep[2:5]
+	third := cep[5:]
+
+	return fmt.Sprintf("%s.%s-%s", first, second, third)
 }
