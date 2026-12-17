@@ -11,6 +11,15 @@ import (
 	"time"
 )
 
+type CepChannel struct {
+	Service    string
+	Cep        string
+	Logradouro string
+	Bairro     string
+	Cidade     string
+	Estado     string
+}
+
 type ViaCEP struct {
 	Cep         string `json:"cep"`
 	Logradouro  string `json:"logradouro"`
@@ -41,6 +50,8 @@ type IBGE struct {
 }
 
 func main() {
+	ch := make(chan CepChannel)
+
 	if len(os.Args) < 2 {
 		fmt.Println("Por favor, informe o CEP")
 		os.Exit(1)
@@ -48,18 +59,44 @@ func main() {
 
 	cep := os.Args[1]
 
-	viaCepResult, err := GetViaCep(cep)
-	if err != nil {
-		fmt.Printf("[ViaCEP] %s\n", err)
-	}
+	go func() {
+		viaCepResult, err := GetViaCep(cep)
+		if err != nil {
+			fmt.Printf("[ViaCEP] %s\n", err)
+			return
+		}
+		result := CepChannel{
+			Service:    "ViaCEP",
+			Cep:        viaCepResult.Cep,
+			Logradouro: viaCepResult.Logradouro,
+			Bairro:     viaCepResult.Bairro,
+			Cidade:     viaCepResult.Localidade,
+			Estado:     viaCepResult.Uf,
+		}
+		ch <- result
+	}()
 
-	brasilApiResult, err := GetBrasilApi(cep)
-	if err != nil {
-		fmt.Printf("[BrasilAPI] %s\n", err)
-	}
+	go func() {
+		brasilApiResult, err := GetBrasilApi(cep)
+		if err != nil {
+			fmt.Printf("[BrasilAPI] %s\n", err)
+			return
+		}
+		result := CepChannel{
+			Service:    "BrasilAPI",
+			Cep:        brasilApiResult.Cep,
+			Logradouro: brasilApiResult.Street,
+			Bairro:     brasilApiResult.Neighborhood,
+			Cidade:     brasilApiResult.City,
+			Estado:     brasilApiResult.State,
+		}
+		ch <- result
+	}()
 
-	fmt.Println("ViaCEP:", viaCepResult)
-	fmt.Println("BrasilAPI:", brasilApiResult)
+	select {
+	case result := <-ch:
+		fmt.Printf("Recebido de %s os dados: %s, %s - %s", result.Service, result.Logradouro, result.Cidade, result.Estado)
+	}
 }
 
 func GetViaCep(cep string) (*ViaCEP, error) {
