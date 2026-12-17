@@ -98,7 +98,8 @@ func main() {
 	case result := <-ch:
 		fmt.Printf("Recebido de %s os dados: %s - %s, %s, %s - %s\n", result.Service, result.Cep, result.Logradouro, result.Bairro, result.Cidade, result.Estado)
 	case <-ctx.Done():
-		fmt.Printf("Timeout: as APIs não responderam a tempo, %s\n", ctx.Err())
+		fmt.Printf("Timeout: as APIs não responderam a tempo")
+		os.Exit(1)
 	}
 }
 
