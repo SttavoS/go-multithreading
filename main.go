@@ -50,6 +50,9 @@ type IBGE struct {
 }
 
 func main() {
+	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+	defer cancel()
+
 	ch := make(chan CepChannel, 2)
 
 	if len(os.Args) < 2 {
@@ -60,7 +63,7 @@ func main() {
 	cep := os.Args[1]
 
 	go func() {
-		viaCepResult, err := GetViaCep(cep)
+		viaCepResult, err := GetViaCep(ctx, cep)
 		if err != nil {
 			fmt.Printf("[ViaCEP] %s\n", err)
 			return
@@ -77,7 +80,7 @@ func main() {
 	}()
 
 	go func() {
-		brasilApiResult, err := GetBrasilApi(cep)
+		brasilApiResult, err := GetBrasilApi(ctx, cep)
 		if err != nil {
 			fmt.Printf("[BrasilAPI] %s\n", err)
 			return
@@ -96,13 +99,13 @@ func main() {
 	select {
 	case result := <-ch:
 		fmt.Printf("Recebido de %s os dados: %s - %s, %s, %s - %s\n", result.Service, result.Cep, result.Logradouro, result.Bairro, result.Cidade, result.Estado)
+	case <-ctx.Done():
+		fmt.Printf("main: timeout, %s", ctx.Err())
 	}
 }
 
-func GetViaCep(cep string) (*ViaCEP, error) {
+func GetViaCep(ctx context.Context, cep string) (*ViaCEP, error) {
 	url := fmt.Sprintf("http://viacep.com.br/ws/%v/json/", cep)
-	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
-	defer cancel()
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
@@ -137,10 +140,8 @@ func GetViaCep(cep string) (*ViaCEP, error) {
 	return &data, nil
 }
 
-func GetBrasilApi(cep string) (*BrasilAPI, error) {
+func GetBrasilApi(ctx context.Context, cep string) (*BrasilAPI, error) {
 	url := fmt.Sprintf("https://brasilapi.com.br/api/cep/v1/%v", cep)
-	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
-	defer cancel()
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
