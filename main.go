@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -96,7 +97,7 @@ func main() {
 
 	select {
 	case result := <-ch:
-		fmt.Printf("Recebido de %s os dados do CEP: %s \n%s, %s - %s - %s\n", result.Service, FormtarCep(result.Cep), result.Logradouro, result.Bairro, result.Cidade, result.Estado)
+		fmt.Printf("Recebido de %s os dados do CEP: %s \n%s, %s - %s - %s\n", result.Service, FormatarCep(result.Cep), result.Logradouro, result.Bairro, result.Cidade, result.Estado)
 	case <-ctx.Done():
 		fmt.Printf("Timeout: as APIs não responderam a tempo")
 		os.Exit(1)
@@ -140,6 +141,7 @@ func GetViaCep(ctx context.Context, cep string) (*ViaCEP, error) {
 }
 
 func GetBrasilApi(ctx context.Context, cep string) (*BrasilAPI, error) {
+	time.Sleep(time.Second * 2)
 	url := fmt.Sprintf("https://brasilapi.com.br/api/cep/v1/%v", cep)
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
@@ -171,10 +173,10 @@ func GetBrasilApi(ctx context.Context, cep string) (*BrasilAPI, error) {
 	return &data, nil
 }
 
-func FormtarCep(cep string) string {
-	first := cep[:2]
-	second := cep[2:5]
-	third := cep[5:]
+func FormatarCep(cep string) string {
+	c := strings.ReplaceAll(cep, "-", "")
+	first := c[:5]
+	second := c[5:]
 
-	return fmt.Sprintf("%s.%s-%s", first, second, third)
+	return fmt.Sprintf("%s-%s", first, second)
 }
