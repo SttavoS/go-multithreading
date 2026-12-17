@@ -50,9 +50,6 @@ type IBGE struct {
 }
 
 func main() {
-	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
-	defer cancel()
-
 	ch := make(chan CepChannel, 2)
 
 	if len(os.Args) < 2 {
@@ -62,10 +59,12 @@ func main() {
 
 	cep := os.Args[1]
 
+	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+	defer cancel()
+
 	go func() {
 		viaCepResult, err := GetViaCep(ctx, cep)
 		if err != nil {
-			fmt.Printf("[ViaCEP] %s\n", err)
 			return
 		}
 		result := CepChannel{
@@ -82,7 +81,6 @@ func main() {
 	go func() {
 		brasilApiResult, err := GetBrasilApi(ctx, cep)
 		if err != nil {
-			fmt.Printf("[BrasilAPI] %s\n", err)
 			return
 		}
 		result := CepChannel{
@@ -100,7 +98,7 @@ func main() {
 	case result := <-ch:
 		fmt.Printf("Recebido de %s os dados: %s - %s, %s, %s - %s\n", result.Service, result.Cep, result.Logradouro, result.Bairro, result.Cidade, result.Estado)
 	case <-ctx.Done():
-		fmt.Printf("main: timeout, %s", ctx.Err())
+		fmt.Printf("Timeout: as APIs não responderam a tempo, %s\n", ctx.Err())
 	}
 }
 
