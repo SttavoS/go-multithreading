@@ -50,7 +50,7 @@ type IBGE struct {
 }
 
 func main() {
-	ch := make(chan CepChannel, 1)
+	ch := make(chan CepChannel, 2)
 
 	if len(os.Args) < 2 {
 		fmt.Println("Por favor, informe o CEP")
