@@ -95,7 +95,7 @@ func main() {
 
 	select {
 	case result := <-ch:
-		fmt.Printf("Recebido de %s os dados: %s - %s, %s, %s - %s", result.Service, result.Cep, result.Logradouro, result.Bairro, result.Cidade, result.Estado)
+		fmt.Printf("Recebido de %s os dados: %s - %s, %s, %s - %s\n", result.Service, result.Cep, result.Logradouro, result.Bairro, result.Cidade, result.Estado)
 	}
 }
 
