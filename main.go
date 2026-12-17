@@ -141,7 +141,6 @@ func GetViaCep(ctx context.Context, cep string) (*ViaCEP, error) {
 }
 
 func GetBrasilApi(ctx context.Context, cep string) (*BrasilAPI, error) {
-	time.Sleep(time.Second * 2)
 	url := fmt.Sprintf("https://brasilapi.com.br/api/cep/v1/%v", cep)
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
